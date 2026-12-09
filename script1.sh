@@ -1,3 +1,3 @@
 #!/usr/bin/bash
 
-echo "Script a funcionar"
+echo "Script a funcionar!"
