@@ -1,6 +1,17 @@
 #!/bin/bash
 
-comprimento=16
+comprimento=${1:-16}
+
+if [[ ! "$comprimento" =~ ^[1-9][0-9]{0,2}$ ]]; then
+    echo "Indica um número inteiro entre 8 e 128." >&2
+    exit 1
+fi
+
+if [ "$comprimento" -lt 8 ] || [ "$comprimento" -gt 128 ]; then
+    echo "O comprimento tem de estar entre 8 e 128." >&2
+    exit 1
+fi
+
 alfabeto='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
 password=''
 
