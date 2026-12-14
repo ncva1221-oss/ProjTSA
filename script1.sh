@@ -12,7 +12,20 @@ if [ "$comprimento" -lt 8 ] || [ "$comprimento" -gt 128 ]; then
     exit 1
 fi
 
-alfabeto='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+tipos=${2:-mMn}
+
+if [ "$#" -gt 2 ] || [[ ! "$tipos" =~ ^[mMns]+$ ]]; then
+    echo "Uso: bash script1.sh [comprimento] [tipos]" >&2
+    echo "m=minúsculas, M=maiúsculas, n=números, s=símbolos" >&2
+    exit 1
+fi
+
+alfabeto=''
+[[ "$tipos" =~ m ]] && alfabeto="${alfabeto}abcdefghijklmnopqrstuvwxyz"
+[[ "$tipos" =~ M ]] && alfabeto="${alfabeto}ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+[[ "$tipos" =~ n ]] && alfabeto="${alfabeto}0123456789"
+[[ "$tipos" =~ s ]] && alfabeto="$alfabeto"'@#$%&*+=?_'
+
 password=''
 
 while [ "${#password}" -lt "$comprimento" ]; do
