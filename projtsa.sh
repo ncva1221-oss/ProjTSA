@@ -1,52 +1,79 @@
+#!/bin/bash
+
 SCRIPT1="./script1.sh"
 SCRIPT2="./script2.sh"
 
-# Função: gerar e verificar uma password
+escolher_comprimento() {
+    echo
+    echo "Escolhe o comprimento:"
+    echo "  1) 8 caracteres"
+    echo "  2) 12 caracteres"
+    echo "  3) 16 caracteres (recomendado)"
+    echo "  4) 24 caracteres"
+    echo "  5) Outro (escrever)"
+    read -p "Opção: " opcao
+
+    case "$opcao" in
+        1) echo 8 ;;
+        2) echo 12 ;;
+        3) echo 16 ;;
+        4) echo 24 ;;
+        5)
+            read -p "Comprimento (8-128): " c
+            echo "$c"
+            ;;
+        *) echo 16 ;;
+    esac
+}
+
+escolher_tipos() {
+    echo
+    echo "Escolhe os tipos de caracteres:"
+    echo "  1) Só minúsculas (a-z)"
+    echo "  2) Só números (0-9)"
+    echo "  3) Letras + números (mMn)"
+    echo "  4) Tudo: letras + números + símbolos (mMns)"
+    read -p "Opção: " opcao
+
+    case "$opcao" in
+        1) echo "m" ;;
+        2) echo "n" ;;
+        3) echo "mMn" ;;
+        4) echo "mMns" ;;
+        *) echo "mMn" ;;
+    esac
+}
 
 gerar_e_verificar() {
-    # 1) Pedir o comprimento
-    read -p "Comprimento (8-128, default 16): " comprimento
-    [ -z "$comprimento" ] && comprimento=16
+    comprimento=$(escolher_comprimento)
+    tipos=$(escolher_tipos)
 
-    # 2) Pedir os tipos
-    read -p "Tipos (m=minúsculas M=maiúsculas n=números s=símbolos, default mMn): " tipos
-    [ -z "$tipos" ] && tipos="mMn"
-
-    # 3) Gerar a password com o script1.sh
     password=$(bash "$SCRIPT1" "$comprimento" "$tipos")
     if [ -z "$password" ]; then
-        echo "ERRO: Não foi possível gerar a password."
+        echo "ERRO: Nao foi possivel gerar a password."
         return 1
     fi
 
-    # 4) Verificar com o script2.sh
-    echo
-    echo "A verificar a password..."
     printf '%s\n' "$password" | bash "$SCRIPT2"
     codigo=$?
 
-    # 5) Mostrar o resultado
     echo
     if [ "$codigo" -eq 0 ]; then
-        echo "🔐 Password gerada: $password"
-        echo "📏 Comprimento: ${#password}"
+        echo "Password: $password"
+        echo "Comprimento: ${#password}"
     fi
-
-    return "$codigo"
 }
-
-# Menu principal
 
 while true; do
     echo
     echo "===== GERADOR DE PASSWORDS SEGURAS ====="
     echo "1) Gerar password"
     echo "2) Sair"
-    read -p "Opção: " opcao
+    read -p "Opcao: " opcao
 
     case "$opcao" in
         1) gerar_e_verificar ;;
-        2) echo "Até logo!"; break ;;
-        *) echo "Opção inválida. Tenta outra vez." ;;
+        2) echo "Ate logo!"; break ;;
+        *) echo "Opcao invalida." ;;
     esac
 done
